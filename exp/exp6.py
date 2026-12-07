@@ -13,7 +13,7 @@ import pandas as pd
 
 from data.generate_synthetic import monthly_two_bucket_model, two_bucket_model
 from src import config as cfg
-from src.paper_values import VEGA_CALL, VEGA_DIGITAL
+from src.paper_values import VEGA_BUMP_DISCREPANCY, VEGA_TABLE, VEGA_X
 from src.pricing import price_laws
 from src.reporting import save_table, verdict
 from src.vega import bucket_vega_laws
@@ -47,6 +47,36 @@ def split_check() -> pd.DataFrame:
                      "digital_two_buckets": two.price_digital(0.5), "digital_twelve_buckets": twelve[1],
                      "max_abs_difference": max(abs(two.price_call(0.5) - twelve[0]), abs(two.price_digital(0.5) - twelve[1])),
                      "paper_max_abs_difference": 2.2e-14})
+    return pd.DataFrame(rows)
+
+
+def compare_with_paper_table(vegas: pd.DataFrame) -> pd.DataFrame:
+    """Vegas at the month coordinates printed in the Figure 1 table; month k sits at coordinate k, linear in between."""
+    rows = []
+    for (claim, schedule), paper in VEGA_TABLE.items():
+        sub = vegas[(vegas["claim"] == claim) & (vegas["schedule"] == schedule)].sort_values("month")
+        ours = np.interp(VEGA_X, sub["month"].to_numpy(), sub["vega_analytic"].to_numpy())
+        for x, o, p in zip(VEGA_X, ours, paper):
+            rows.append({"claim": claim, "schedule": schedule, "month_coordinate": x, "vega_ours": o,
+                         "vega_paper": p, "abs_difference": abs(o - p),
+                         "verdict": verdict(o, p, rel=0.10, rounding=1.5e-3)})
+    return pd.DataFrame(rows)
+
+
+def qualitative_checks(vegas: pd.DataFrame) -> pd.DataFrame:
+    """Structural statements of Section 5.4 about the bucket vegas."""
+    v = {key: g.sort_values("month")["vega_analytic"].to_numpy() for key, g in vegas.groupby(["claim", "schedule"])}
+    rows = [{"check": "all bucket vegas negative", "holds": bool(all((a < 0).all() for a in v.values())), "value": np.nan},
+            {"check": "largest absolute sensitivity is the first month",
+             "holds": bool(all(np.argmin(a) == 0 for a in v.values())), "value": np.nan}]
+    for claim in ("call", "digital"):
+        for schedule, month in (("HL", 6), ("LH", 7)):
+            a = -v[(claim, schedule)]
+            rows.append({"check": f"{claim} {schedule}: sensitivity of month {month} exceeds the previous and next month (second peak)",
+                         "holds": bool(a[month - 1] > a[month - 2] and a[month - 1] > a[month]), "value": float(a[month - 1])})
+    ratio = (v[("digital", "LH")] / v[("digital", "HL")])[:3]
+    rows.append({"check": "digital LH/HL vega ratio in months 1-3 between 1.5 and 2.6 (about 2)",
+                 "holds": bool(((ratio > 1.5) & (ratio < 2.6)).all()), "value": float(ratio.mean())})
     return pd.DataFrame(rows)
 
 
@@ -87,14 +117,15 @@ def main() -> None:
     rows = []
     for s in ("HL", "LH"):
         for k in range(cfg.E6_MONTHS):
-            for which, name, paper in ((0, "call", VEGA_CALL), (1, "digital", VEGA_DIGITAL)):
-                a, p = analytic[(s, name, k)], paper[s][k]
+            for which, name in ((0, "call"), (1, "digital")):
+                a = analytic[(s, name, k)]
                 rows.append({"schedule": s, "claim": name, "month": k + 1, "vega_analytic": a,
                              "vega_central_difference": cd(s, k, bump_main, which),
-                             "abs_difference": abs(a - cd(s, k, bump_main, which)), "paper_vega": p,
-                             "verdict": verdict(a, p, rel=0.10, rounding=1.5e-3)})
+                             "abs_difference": abs(a - cd(s, k, bump_main, which))})
     vegas = pd.DataFrame(rows)
     save_table(vegas, "exp6_vegas")
+    save_table(compare_with_paper_table(vegas), "exp6_vegas_vs_paper")
+    save_table(qualitative_checks(vegas), "exp6_qualitative")
 
     bump_rows = []
     for s in ("HL", "LH"):
@@ -106,7 +137,7 @@ def main() -> None:
     bumps = pd.DataFrame(bump_rows)
     summary = bumps.groupby("bump", as_index=False)["abs_difference"].max().rename(
         columns={"abs_difference": "max_abs_difference"})
-    summary["paper_max_abs_difference"] = [5.2e-6, 5.1e-8, 1.5e-8]
+    summary["paper_max_abs_difference"] = summary["bump"].map(VEGA_BUMP_DISCREPANCY)
     save_table(summary, "exp6_bump_study")
     save_table(split_check(), "exp6_split_check")
     save_table(pd.DataFrame([{"frechet_time_per_schedule_s": np.mean(list(times.values())),

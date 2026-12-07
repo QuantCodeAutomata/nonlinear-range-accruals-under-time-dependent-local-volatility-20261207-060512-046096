@@ -1,0 +1,8 @@
+check,holds,value
+all bucket vegas negative,True,
+largest absolute sensitivity is the first month,True,
+call HL: sensitivity of month 6 exceeds the previous and next month (second peak),True,0.01116094874
+call LH: sensitivity of month 7 exceeds the previous and next month (second peak),True,0.0222946348
+digital HL: sensitivity of month 6 exceeds the previous and next month (second peak),True,0.04771214808
+digital LH: sensitivity of month 7 exceeds the previous and next month (second peak),True,0.07877908795
+digital LH/HL vega ratio in months 1-3 between 1.5 and 2.6 (about 2),True,2.0745926086953834
