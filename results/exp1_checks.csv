@@ -1,0 +1,20 @@
+check,schedule,value
+survival probability minus exact series,HL,1.658673199e-13
+terminal call (S_T-100)^+ minus exact series,HL,3.326175672e-05
+Galerkin first moment minus Eq. (44),HL,1.655689535e-08
+inverted expected fraction minus Eq. (44),HL,2.71710448e-08
+survival probability minus exact series,LH,1.638689184e-13
+terminal call (S_T-100)^+ minus exact series,LH,3.32617567e-05
+Galerkin first moment minus Eq. (44),LH,-2.308436775e-10
+inverted expected fraction minus Eq. (44),LH,1.306305397e-08
+survival probability minus exact series,constant,9.314771177e-14
+terminal call (S_T-100)^+ minus exact series,constant,3.326175671e-05
+Galerkin first moment minus Eq. (44),constant,-9.247850097e-09
+inverted expected fraction minus Eq. (44),constant,-1.170895098e-08
+survival probability spread across schedules,all,7.271960811e-14
+"max Table 1 change, doubling M (96->192)",HL,2.525002762e-09
+"max Table 1 change, doubling M (96->192)",LH,1.36399303e-08
+"max Table 1 change, doubling M (96->192)",constant,2.505086361e-09
+"max Table 1 change, halving F (512->256)",HL,1.017467506e-07
+"max Table 1 change, halving F (512->256)",LH,2.806840372e-06
+"max Table 1 change, halving F (512->256)",constant,3.440480123e-08

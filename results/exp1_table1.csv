@@ -1,0 +1,16 @@
+metric,schedule,value,paper,abs_diff,verdict
+survival probability,HL,0.9089994762,0.908999,4.761537998e-07,reproduced
+survival probability,LH,0.9089994762,0.908999,4.761537978e-07,reproduced
+survival probability,constant,0.9089994762,0.908999,4.761537271e-07,reproduced
+expected accrued fraction,HL,0.2827234081,0.282723,4.080506367e-07,reproduced
+expected accrued fraction,LH,0.421171022,0.421171,2.200678079e-08,reproduced
+expected accrued fraction,constant,0.3275076811,0.327508,3.188966827e-07,reproduced
+accrual Call K_A=0.5,HL,0.02917043326,0.02917,4.332648378e-07,reproduced
+accrual Call K_A=0.5,LH,0.05689849137,0.056898,4.91365186e-07,reproduced
+accrual Call K_A=0.5,constant,0.03040700523,0.030407,5.234745359e-09,reproduced
+digital accrual K_A=0.5,HL,0.1944137856,0.194414,2.143687578e-07,reproduced
+digital accrual K_A=0.5,LH,0.4093180216,0.409318,2.161184415e-08,reproduced
+digital accrual K_A=0.5,constant,0.234955871,0.234956,1.29049409e-07,reproduced
+capped coupon c=0.5,HL,0.2535529748,0.253553,2.521420112e-08,reproduced
+capped coupon c=0.5,LH,0.3642725306,0.364273,4.693584052e-07,reproduced
+capped coupon c=0.5,constant,0.2971006759,0.297101,3.241314281e-07,reproduced
