@@ -5,6 +5,7 @@ Run from the repository root: ``python -m exp.exp6``.
 
 from __future__ import annotations
 
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 
@@ -80,6 +81,24 @@ def qualitative_checks(vegas: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def sum_check(vegas: pd.DataFrame) -> pd.DataFrame:
+    """Sum of bucket vegas against the price change per relative shift of all volatilities (two-bucket model, central difference)."""
+    h = cfg.E6_BUMPS[1]
+    rows = []
+    for s in ("HL", "LH"):
+        breaks, sig, dt = two_bucket_model(s)
+        priced = []
+        for sign in (1, -1):
+            law = price_laws(breaks, sig * (1 + sign * h), dt, cfg.E1_CORRIDOR, cfg.E6_M, cfg.E6_F, [cfg.E1_S0])["laws"][0]
+            priced.append((law.price_call(cfg.E6_STRIKE), law.price_digital(cfg.E6_STRIKE)))
+        for which, name in ((0, "call"), (1, "digital")):
+            total = vegas[(vegas.schedule == s) & (vegas.claim == name)]["vega_analytic"].sum()
+            glob = (priced[0][which] - priced[1][which]) / (2 * h)
+            rows.append({"schedule": s, "claim": name, "sum_of_bucket_vegas": total, "global_volatility_vega": glob,
+                         "abs_difference": abs(total - glob)})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     xi = np.pi * np.arange(cfg.E6_F + 1) / cfg.T
     analytic: dict[tuple, float] = {}
@@ -124,6 +143,7 @@ def main() -> None:
                              "abs_difference": abs(a - cd(s, k, bump_main, which))})
     vegas = pd.DataFrame(rows)
     save_table(vegas, "exp6_vegas")
+    save_table(sum_check(vegas), "exp6_vega_sum_check")
     save_table(compare_with_paper_table(vegas), "exp6_vegas_vs_paper")
     save_table(qualitative_checks(vegas), "exp6_qualitative")
 
@@ -148,4 +168,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--sum-check" in sys.argv:
+        save_table(sum_check(pd.read_csv("results/exp6_vegas.csv")), "exp6_vega_sum_check")
+    else:
+        main()
