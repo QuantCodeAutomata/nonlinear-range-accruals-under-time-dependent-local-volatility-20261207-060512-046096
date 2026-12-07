@@ -5,6 +5,7 @@ Public signatures
 bucket_trajectory_bound(model, k, xi, g_nodes, n_time=12) -> float             # right side of Eq. (30), d_k(xi)
 residual_bound(model, xi) -> float                                              # Eq. (33), survival transform, g = 1 at T
 first_bucket_function(model, xi) -> ndarray                                    # w_M(0) at the nodes of bucket 1
+hnorm_error(model, ref_model, xi) -> float                                     # speed-measure norm of w_M(0) - w_ref(0)
 h1_error(model, ref_model, xi) -> float                                        # H1 norm of w_M(0) - w_ref(0) in bucket 1
 """
 
@@ -106,6 +107,14 @@ def first_bucket_derivative(model: SpectralModel, xi: float) -> np.ndarray:
         g_nodes = z0 @ b.E
         dg = z0 @ b.dE
     return dg
+
+
+def hnorm_error(model: SpectralModel, ref_model: SpectralModel, xi: float) -> float:
+    """Speed-measure norm sqrt(int |f|^2 m_1(ds)) of f = w_M(0) - w_ref(0), the norm in which Eq. (33) bounds E_1."""
+    assert np.allclose(model.bases[0].quad.x, ref_model.bases[0].quad.x)
+    b = model.bases[0]
+    f = first_bucket_function(model, xi) - first_bucket_function(ref_model, xi)
+    return float(np.sqrt(np.sum(b.weight() * np.abs(f) ** 2)))
 
 
 def h1_error(model: SpectralModel, ref_model: SpectralModel, xi: float) -> float:

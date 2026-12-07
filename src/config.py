@@ -83,6 +83,7 @@ E5_FOURIER_F = (128, 256)  # cutoffs of the Fourier-cutoff study (M = 144)
 E5_BOUND_M = 48  # M of the residual-bound computation
 E5_BOUND_XI = (1, 16, 64)  # xi / pi values of the residual bound
 E5_ID_F = 512  # largest frequency index of the identity checks (513 frequencies)
+E5_FOURIER_REF_F = 1024  # reference cutoff for the Fourier-cutoff errors; the paper reports F = 512 vs 1024 changes of 3.5e-8 (Section 5.3)
 
 # ---- Exp 6: bucket vegas (Section 5.4, Eq. 35, Figure 1) --------------------------------------
 E6_M = 96  # eigenfunctions per bucket (two-bucket experiment setting)

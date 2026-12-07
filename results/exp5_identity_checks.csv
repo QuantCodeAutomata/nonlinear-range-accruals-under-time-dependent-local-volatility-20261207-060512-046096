@@ -1,0 +1,7 @@
+check,value,paper_tolerance
+Xi(0) minus survival probability from killed propagation,4.996003611e-14,2e-14
+splitting every bucket into two halves (max over 17 frequencies),1.110223025e-15,2e-15
+C = D: Xi minus exp(i xi T) P(tau > T),1.85611767e-13,6e-15
+empty corridor: Xi minus P(tau > T),5.551115123e-16,
+max over 513 frequencies of (|Xi| - Xi(0))^+ (must be 0),0,0
+max over 513 frequencies of (|chi| - 1)^+ (must be 0),0,0
