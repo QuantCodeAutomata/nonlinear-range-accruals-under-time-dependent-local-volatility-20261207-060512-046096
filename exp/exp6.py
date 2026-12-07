@@ -14,7 +14,7 @@ import pandas as pd
 
 from data.generate_synthetic import monthly_two_bucket_model, two_bucket_model
 from src import config as cfg
-from src.paper_values import VEGA_BUMP_DISCREPANCY, VEGA_TABLE, VEGA_X
+from src.paper_values import VEGA_BUMP_DISCREPANCY, VEGA_MONTHLY, VEGA_TABLE, VEGA_X
 from src.pricing import price_laws
 from src.reporting import save_table, verdict
 from src.vega import bucket_vega_laws
@@ -61,6 +61,17 @@ def compare_with_paper_table(vegas: pd.DataFrame) -> pd.DataFrame:
             rows.append({"claim": claim, "schedule": schedule, "month_coordinate": x, "vega_ours": o,
                          "vega_paper": p, "abs_difference": abs(o - p),
                          "verdict": verdict(o, p, rel=0.10, rounding=1.5e-3)})
+    return pd.DataFrame(rows)
+
+
+def compare_with_monthly_values(vegas: pd.DataFrame) -> pd.DataFrame:
+    """Bucket vegas of each of the twelve months against the Figure 1 values per month."""
+    rows = []
+    for (claim, schedule), paper in VEGA_MONTHLY.items():
+        sub = vegas[(vegas["claim"] == claim) & (vegas["schedule"] == schedule)].sort_values("month")
+        for month, o, p in zip(sub["month"], sub["vega_analytic"], paper):
+            rows.append({"claim": claim, "schedule": schedule, "month": int(month), "vega_ours": o, "vega_paper": p,
+                         "abs_difference": abs(o - p), "verdict": verdict(o, p, rel=0.10, rounding=1.5e-3)})
     return pd.DataFrame(rows)
 
 
@@ -145,6 +156,7 @@ def main() -> None:
     save_table(vegas, "exp6_vegas")
     save_table(sum_check(vegas), "exp6_vega_sum_check")
     save_table(compare_with_paper_table(vegas), "exp6_vegas_vs_paper")
+    save_table(compare_with_monthly_values(vegas), "exp6_vegas_monthly_vs_paper")
     save_table(qualitative_checks(vegas), "exp6_qualitative")
 
     bump_rows = []
