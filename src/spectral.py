@@ -133,8 +133,11 @@ def first_moment_galerkin(model: SpectralModel) -> np.ndarray:
     return m1 @ model.e_start
 
 
-def killed_value(sub_breaks, sub_sig, dt, n_modes: int, terminal, starts) -> np.ndarray:
+def killed_value(sub_breaks, sub_sig, dt, n_modes: int, terminal, starts, d_bucket: int | None = None) -> np.ndarray:
     """Value of E[g(S_T) 1_{no exit of the sub-domain}] by ordinary killed bucket operators.
+
+    With ``d_bucket`` the derivative with respect to a proportional shift of all volatilities of that bucket
+    is returned (the killed propagator exp(-dt mu) has Frechet derivative -2 dt mu exp(-dt mu), cf. Eq. 35).
 
     ``terminal`` is a callable of the price; ``sub_sig`` has shape (K, layers).
     """
@@ -147,7 +150,7 @@ def killed_value(sub_breaks, sub_sig, dt, n_modes: int, terminal, starts) -> np.
     wr = [b.weight() for b in bases]
     z = bases[-1].E @ (wr[-1] * terminal(quad.x))
     for k in range(len(bases) - 1, -1, -1):
-        z = np.exp(-dt[k] * bases[k].mu) * z
+        z = np.exp(-dt[k] * bases[k].mu) * (-2.0 * dt[k] * bases[k].mu if k == d_bucket else 1.0) * z
         if k > 0:
             z = (bases[k - 1].E * wr[k - 1]) @ bases[k].E.T @ z
     return z @ bases[0].E[:, quad.point_index]

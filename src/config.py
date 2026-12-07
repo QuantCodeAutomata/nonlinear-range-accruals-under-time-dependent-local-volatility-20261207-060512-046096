@@ -60,6 +60,7 @@ E3_FOURIER_CHECK_F = 1024  # F used to estimate the Fourier truncation error at 
 # ---- Exp 4: Krylov vs dense (Appendix B, Table 6) -----------------------------------------------
 E4_BUCKET_COUNTS = (1, 4, 12, 52)  # numbers of equal buckets K
 E4_M = 48  # eigenfunctions per bucket
+E4_STRIKE = 0.5  # K_A of the Call and digital (Table 6)
 E4_F = 128  # cosine frequencies
 E4_TOL = 1e-12  # Krylov tolerance
 E4_MIN_SUBINTERVALS = 16  # minimum n_s of the trapezoidal error estimate
