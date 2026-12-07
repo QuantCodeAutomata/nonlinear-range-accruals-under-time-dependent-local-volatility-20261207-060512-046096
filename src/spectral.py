@@ -52,14 +52,17 @@ class SpectralModel:
 
 
 def build_model(breaks, sig_tiles, dt, corridor, n_modes: int, starts=(), use_edge: bool = True,
-                nq_extra: int = 40) -> SpectralModel:
-    """Build bases and Galerkin matrices (Eqs. 17, 19, 20, 23) for every bucket."""
+                nq_extra: int = 40, nq_modes: int | None = None) -> SpectralModel:
+    """Build bases and Galerkin matrices (Eqs. 17, 19, 20, 23) for every bucket.
+
+    ``nq_modes`` sizes the quadrature for that many modes (to share nodes between models of different M).
+    """
     breaks = np.asarray(breaks, float)
     sig_tiles = np.atleast_2d(np.asarray(sig_tiles, float))
     dt = np.asarray(dt, float)
     assert sig_tiles.shape == (len(dt), len(breaks) - 1)
     starts = np.asarray(starts, float)
-    nq = default_quadrature_sizes(breaks, list(sig_tiles), n_modes, nq_extra)
+    nq = default_quadrature_sizes(breaks, list(sig_tiles), n_modes if nq_modes is None else nq_modes, nq_extra)
     quad = make_quadrature(breaks, nq, tuple(starts))
     bases = [build_bucket_basis(breaks, s, corridor, n_modes, quad, use_edge) for s in sig_tiles]
     wr = [b.weight() for b in bases]
